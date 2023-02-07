@@ -88,3 +88,35 @@ In fact, the interpreter *does* make a choice, and it's to grep for the `src` ba
 `($ var)` yields the contents of `var`, or the empty string if `var` is not defined:  
 `(ls ($ dir))` (`dir` has been previously defined)  
 `(-> (ls -al) (grep ($ entry)))` (`entry` has also been previously defined).
+# Naming stuff: functions
+Suppose you got a statement or block of statements you do often. Yes, you _could_ keep copypasting it around, but that's a hassle if you need to change it (if, for instance, you find an error or inaccuracy in the code) everywhere. Also, the code quickly becomes unnecessarily long and less composable, reusable, and generally bad.  
+**Functions** solve this problem by grouping together related statements that do a certain task. Functions in rewind are still defined with the `let` keyword, like so:  
+`(let id (args...) statements...)`  
+`args...` is any number of _positional arguments_ to your functions. A function may require 0 arguments; it is permitted, but discouraged. Each argument is like a variable, and the interpreter will solve conflicts between arguments and actual function by first trying to evaluated the name as a function argument, and if nothing is found, then as a variable. An example of a function definition is as follows:  
+`(let sqr (x) (* x x))`  
+This nice function performs the simple act of squaring a number, so `(sqr 5)` yields 25, `(sqr 6)` gives us back 36, and so on...  
+Functions are composable, meaning that the code  
+```
+(let sqr (x) (* x x))
+(let +1 (x) (+ x 1))
+(+1 (sqr 5))
+```  
+is interpreted correctly, and its result is 26. If you have a hard time understanding why, try to resolve the function calls from the most inner one, and assign a unique variable to each step. For instance, with the example above, you could do:  
+$f(x) = x + 1$  
+$g(x) = x^2$  
+$f(g(5)) = ?$  
+Then...  
+$y = g(5)$  
+$f(y) = f(25) = 25+1 = 26$  
+And done! wasn't hard, right? You can do this with any level of nesting, and with multiple function calls per level. With some practice, you'll get to do this naturally, without even the need to think about it.  
+### A side note: Higher Order Functions (HOFs)
+There's a somewhat 'weird' (at least at first thought, then it becomes intuitive, i promise) concept in computer science or mathematics, or even programming, called higher order functions. What they are, is essentially a function being able to be passed as an argument... to another function? And then you can... return a function? What on earth?  
+It all becomes way more understandable when you think of generalizing your code. Suppose you want to create some buttons in an interface. Instead of creating 10 different types of buttons for each possible action, you can create just **one** and require the function signature (name of the function + its arguments + (not in Rewind) its return type) to have an additional argument, called the _callback_, which is a function that gets executed each time the button is activated. An hypothetical button could be implemented in Rewind like this:  
+```
+(define button (color size callback)
+   ...
+   (callback)
+   ...)
+```  
+You can then call the function with a previously defined callback. This doesn't really solve the problem, since now you have 10 different functions to define...  
+This problem is definitely solved with lambda functions, also called anonymous functions, which are functions with no name that you often can define anywhere, even as arguments to other functions. These are not yet implemented in Rewind, but they will be very soon!
