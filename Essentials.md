@@ -88,6 +88,9 @@ In fact, the interpreter *does* make a choice, and it's to grep for the `src` ba
 `($ var)` yields the contents of `var`, or the empty string if `var` is not defined:  
 `(ls ($ dir))` (`dir` has been previously defined)  
 `(-> (ls -al) (grep ($ entry)))` (`entry` has also been previously defined).
+### A side note: variable declarations in expressions
+in Rewind, each variable declaration returns the value of its assignment. This is going to change in future versions, but for now, you may do this:  
+`(+ (let x 3) x)` which results in 6.
 # Naming stuff: functions
 Suppose you got a statement or block of statements you do often. Yes, you _could_ keep copypasting it around, but that's a hassle if you need to change it (if, for instance, you find an error or inaccuracy in the code) everywhere. Also, the code quickly becomes unnecessarily long and less composable, reusable, and generally bad.  
 **Functions** solve this problem by grouping together related statements that do a certain task. Functions in rewind are still defined with the `let` keyword, like so:  
@@ -109,11 +112,26 @@ Then...
 $y = g(5)$  
 $f(y) = f(25) = 25+1 = 26$  
 And done! wasn't hard, right? You can do this with any level of nesting, and with multiple function calls per level. With some practice, you'll get to do this naturally, without even the need to think about it.  
+## Recursion or: how i learned to stop worrying and love the procedure
+In other languages, iteration is often achieved by means of loops.  
+In Rewind, you can instead use _recursion_ for that.  
+Recursion is, broadly speaking, when a function is defined in terms of itself. Pick the factorial as an example:  
+$0! = 1$  
+$n! = n \cdot (n - 1)!$  
+So that $5! = 5 * 4 * 3 * 2 * 1 * 1$ (can you see why? Hint: keep function composition in mind!)  
+Rewind supports this form of iteration, which is not, at first sight, equal to looping, since you don't traverse a sequence of elements (in reality, you do, but that's another story...). This is called recursion, and it's much more powerful, albeit inefficient, than simple for-loops or while-loops:  
+```
+(let ! (n)
+    (if n
+        (* n (! (- n 1)))
+        1))
+```  
+`(! 5)` computes `125`, which is the result of $1 \cdot 2 \cdot 3 \cdot 4 \cdot 5$, as we expected.
 ### A side note: Higher Order Functions (HOFs)
 There's a somewhat 'weird' (at least at first thought, then it becomes intuitive, i promise) concept in computer science or mathematics, or even programming, called higher order functions. What they are, is essentially a function being able to be passed as an argument... to another function? And then you can... return a function? What on earth?  
 It all becomes way more understandable when you think of generalizing your code. Suppose you want to create some buttons in an interface. Instead of creating 10 different types of buttons for each possible action, you can create just **one** and require the function signature (name of the function + its arguments + (not in Rewind) its return type) to have an additional argument, called the _callback_, which is a function that gets executed each time the button is activated. An hypothetical button could be implemented in Rewind like this:  
 ```
-(define button (color size callback)
+(let button (color size callback)
    ...
    (callback)
    ...)
