@@ -150,5 +150,5 @@ i.e. you can use them to assign parameters (color, size, callback...) to a funct
         (++ (f (first l)) (map f (rest l)))))
 (map (let (x) (* x x)) [1 2 3 4 5])
 ```  
-Which gives you the expected result of `[1 4 9 16 25]`. Without lambdas, you would have had the need to define an auxillary functions just for *this* call to `map`! How ugly!  
+Which gives you the expected result of `[1 4 9 16 25]`. Without lambdas, you would have had the need to define an auxillary function just for **this** call to `map`! How ugly!  
 The above snippet is fully complete, and is interpreted just fine by Rewind. Lots of functions are introduced there, as it's your very first "somewhat complete" Rewind program. They will be introduced, together with lists, in the next section.
