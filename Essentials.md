@@ -137,4 +137,18 @@ It all becomes way more understandable when you think of generalizing your code.
    ...)
 ```  
 You can then call the function with a previously defined callback. This doesn't really solve the problem, since now you have 10 different functions to define...  
-This problem is definitely solved with lambda functions, also called anonymous functions, which are functions with no name that you often can define anywhere, even as arguments to other functions. These are not yet implemented in Rewind, but they will be very soon!
+This problem is definitely solved with lambda functions, also called anonymous functions, which are functions with no name that you often can define anywhere, even as arguments to other functions. Rewind supports lambda functions with the following Syntax:  
+`(let (args...) statements...)`  
+You can use them like this:  
+`(button red huge (let (color) (do_fancy_stuff color)))`  
+i.e. you can use them to assign parameters (color, size, callback...) to a function you can call (in this case, callback is a function that just calls `(do_fancy_stuff color)`). Lambda functions are useful in several other ways. Imagine you wanted to map a sequence of numbers to their squares. Yes, you _could_ define a function just for this very niche (and utterly pointless, but educative enough) purpose, or you can do this (much nicer and cleaner):
+```
+(let rest (l) (tl (length l) (tl (- (length l) 1) l)))
+(let map (f l)
+    (if (= l [])
+        []
+        (++ (f (first l)) (map f (rest l)))))
+(map (let (x) (* x x)) [1 2 3 4 5])
+```  
+Which gives you the expected result of `[1 4 9 16 25]`. Without lambdas, you would have had the need to define an auxillary functions just for *this* call to `map`! How ugly!  
+The above snippet is fully complete, and is interpreted just fine by Rewind. Lots of functions are introduced there, as it's your very first "somewhat complete" Rewind program. They will be introduced, together with lists, in the next section.
