@@ -43,6 +43,44 @@ As an example, this is an overly useless `cond` block to show off its imperative
 ### Attention!
 the 'else' keyword described in the example above is _not_ special syntax; it's just a bareword, so it automatically gets converted to `true`.
 
+## The 'match' special form
+There is yet another (experimental and incomplete!) way to perform conditionals in a more concise way, in Rewind. This is the so-called
+pattern matching. Suppose you want to branch on a single value, say an integer, that you get from a function call. You could  
+
+```
+(let v (foo))
+(cond [(< v 5) (+ 1 2)]
+      [(= v 10) (+ 1 2 3)]
+      [else (+ 1 2 3 4)])
+```
+This adds a significant amount of boilerplate code just for these simple comparisons! While 'cond' is alright for more diverse branching, 
+Rewind supports a simpler one, based on a subset of the language, which is more intuitive and easier to write too:  
+```
+(let v (foo))
+(match v
+       [(< 5) (+ 1 2)]
+       [(= 10) (+ 1 2 3)]
+       [_ (+ 1 2 3 4)]
+```
+or, more concisely:  
+```
+(match (foo)
+       [(< x 5) (+ 1 2 x)]
+       [(= y 10) (+ 1 2 3 y)]
+       [_ (+ 1 2 3 4)])
+```
+The example above will match the `(foo)` function call, and for each branch, it will try and bind the result of `(foo)` to a variable
+(the same variable name is allowed in different branches, i just wanted to show you that it is possible to use different ones!) and try to
+verify the condition. If the condition holds, then the function call (or any expression really!) gets its local scope as if it was just
+any other variable, and it gets resolved first if any other symbols had the same identifier. Then you can freely use that symbol in the
+corresponding branch. This saves you one `let` statement, and thus there's a global variable less to consider in the grand scheme of things.
+In Rewind, you should avoid all the useless global variables where a more elegant and composable solution is available.
+### Attention:
+As of now, pattern matching is almost pointless, since it only operates on integers and with a very strict set of available comparisons.  
+Over time, more and more features will be added, like the ability to destructure a list (meaning: understanding its structure and
+extracting values from within) and more. At that point, pattern matching will be useful enough, but for now, you should use 'cond' for
+pretty much anything that is not an integer, and even for integers if you value consistency. Please do report back bugs if you use 'match'
+and find some unexpected result!
 # Communicating with the outside world
 Clearly, no shell is useful if it can't first execute stuff, fetch stuff, and make stuff communicate. We'll take a look at each of these things in this order.
 
