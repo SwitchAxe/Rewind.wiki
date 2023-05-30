@@ -2,21 +2,42 @@
 Rewind is a powerful shell/programming language mix. With Rewind you have the full power of a shell _and_ a LISP!  
 The next sections document some basic features of the language which have more or less consolidated, so you can count on them not changing much, if at all.
 
-# Arithmetic operators  
-  
-| Operator name | Syntax                           | Description |
-|---------------|----------------------------------|-------------|
-| +             | `(+ ...)`                        | Performs addition of the supplied integers |
-| -             | `(- ...)`                        | Performs subtraction of the supplied integers |
-| *             | `(* ...)`                        | Performs multiplication of the supplied integers |
-| /             | `(/ ...)`                        | Performs a division between the supplied integers such that `(/ a b ...)` = ${a \over b} \over ...$
+# First steps into the language
+Rewind is a LISP, and so you get lots of parentheses which allow for a straight-forward, expressive and elegant syntax, albeit a bit verbose.  
+Your first steps in learning a new language will probably be printing, but in Rewind that's not very interesting, it's just a `print` function
+call after all. Instead, I want to show you how to do more rather basic stuff, but that will get you really started on the language's idioms.  
+First off, every line that starts with a `#` is a comment. It will not be executed by the interpreter, You can not escape a comment without
+possibly running into a lexer error.  
 
-# Comparison operators
-| Operator name | Syntax    | Description |
-|---------------|------------|-------------|
-| =             | `(= ...)`  | Returns true if the supplied _values_ (not necessarily integers) are all equal |
-| !=            | `(!= ...)` | Returns true if not all the values are equal (there's at least one value different from the others) |
-| <             | `(< ...)`  | Returns true if every _integer_ supplied is strictly greater than the previous one |
+```
+# all three statements print 3 on screen
+(+ 1 2)
+(+ 1 1 1)
+(* 3 1)
+```
+
+```
+# also prints 3
+(+ 1 2 (- 3 (/ 6 2)))
+```
+Compare the above statement with the second mathematical solution to the expression, for clarity:  
+$1 + 2 + (3 - (6 / 2)) = 1 + 2 + (3 - 3) = 1 + 2 + 0 = 1 + 2 = 3.$  
+
+Rewind can also do comparisons:
+
+```
+# true
+(= 1 1)
+# false
+(= 1 2)
+# false
+(and (= 1 1) (= 1 2))
+# true
+(or (= 1 1) (= 1 2))
+```
+
+There is also a `not` operator, a `!=` (not equal) operator, and many more (refer to procedures.hpp for the whole list of builtin Rewind
+operators).
 
 # Conditionals
 Comparisons are effectively useless if one does not know at least *one* way to use them, so here's a few (more are planned and will be added in the future):
@@ -151,9 +172,7 @@ In fact, the interpreter *does* make a choice, and it's to grep for the `src` ba
 `($ var)` yields the contents of `var`, or the empty string if `var` is not defined:  
 `(ls ($ dir))` (`dir` has been previously defined)  
 `(-> (ls -al) (grep ($ entry)))` (`entry` has also been previously defined).
-### A side note: variable declarations in expressions
-in Rewind, each variable declaration returns the value of its assignment. This is going to change in future versions, but for now, you may do this:  
-`(+ (let x 3) x)` which results in 6.
+
 # Naming stuff: functions
 Suppose you got a statement or block of statements you do often. Yes, you _could_ keep copypasting it around, but that's a hassle if you need to change it (if, for instance, you find an error or inaccuracy in the code) everywhere. Also, the code quickly becomes unnecessarily long and less composable, reusable, and generally bad.  
 **Functions** solve this problem by grouping together related statements that do a certain task. Functions in rewind are still defined with the `let` keyword, like so:  
@@ -189,7 +208,7 @@ Rewind supports this form of iteration, which is not, at first sight, equal to l
         (* n (! (- n 1)))
         1))
 ```  
-`(! 5)` computes `125`, which is the result of $1 \cdot 2 \cdot 3 \cdot 4 \cdot 5$, as we expected.
+`(! 5)` computes `120`, which is the result of $1 \cdot 2 \cdot 3 \cdot 4 \cdot 5$, as we expected.
 ### A side note: Higher Order Functions (HOFs)
 There's a somewhat 'weird' (at least at first thought, then it becomes intuitive, i promise) concept in computer science or mathematics, or even programming, called higher order functions. What they are, is essentially a function being able to be passed as an argument... to another function? And then you can... return a function? What on earth?  
 It all becomes way more understandable when you think of generalizing your code. Suppose you want to create some buttons in an interface. Instead of creating 10 different types of buttons for each possible action, you can create just **one** and require the function signature (name of the function + its arguments + (not in Rewind) its return type) to have an additional argument, called the _callback_, which is a function that gets executed each time the button is activated. An hypothetical button could be implemented in Rewind like this:  
