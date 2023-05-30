@@ -234,3 +234,34 @@ i.e. you can use them to assign parameters (color, size, callback...) to a funct
 ```  
 Which gives you the expected result of `[1 4 9 16 25]`. Without lambdas, you would have had the need to define an auxillary function just for **this** call to `map`! How ugly!  
 The above snippet is fully complete, and is interpreted just fine by Rewind. Lots of functions are introduced there, as it's your very first "somewhat complete" Rewind program. They will be introduced, together with lists, in the next section.
+
+# Lists
+Rewind's data structure of choice is a list. They are different from traditional LISP lists, in which lists in Rewind don't represent anything
+special like binary trees and so on. In fact, you can't really treat them as binary trees with just the Rewind language.  
+Lists in Rewind are more like mathematical tuples, if you think about it: collections of elements, possibly with repetitions, and where
+the order of the elements matters. That's it.  
+The `map` function above returns a list, for example. But also `(++ [1 2] [3 4])` returns a list: `[1 2 3 4]`, so it's permitted to create
+lists from other lists. You can also create lists without other lists, with recursion. For example:
+
+```
+(let range (inf sup)
+    (cond [(= inf sup) []]
+          [else (++ inf (range (+ 1 inf) sup))]))
+(range 0 5)
+```
+This will print `[0 1 2 3 4]` on screen. You only need an empty list as the final (sometimes called _base_) case of the recursion, but you 
+can also put `sup` where `[]` is if you need `range` to return an inclusive range between `inf` and `sup`.
+
+the `++` operator is very flexible: it can add together lists with lists, and lists with non-lists. How convenient!  
+There are also `delete`, `insert`, `first` procedures, among many more, that specifically operate on lists. From the `map` example in the
+previous section, some more operators have been introduced:  
+```
+# returns the last n elements of l, in reverse order.
+(tl n l)
+# returns the first element of l, or [] if l is empty.
+(first l)
+# returns the length (number of elements) of l.
+(length l)
+```
+There is also a `hd` function, analogous to `tl`, to take the first `n` elements of `l` in the order they appear in `l`:
+`(hd 2 [1 2 3 4 5])` will return `[1 2]`.
