@@ -44,7 +44,7 @@ As an example, this is an overly useless `cond` block to show off its imperative
 the 'else' keyword described in the example above is _not_ special syntax; it's just a bareword, so it automatically gets converted to `true`.
 
 ## The 'match' special form
-There is yet another (experimental and incomplete!) way to perform conditionals in a more concise way, in Rewind. This is the so-called
+There is yet another method to perform conditionals in a more concise way, in Rewind. This is the so-called
 pattern matching. Suppose you want to branch on a single value, say an integer, that you get from a function call. You could  
 
 ```
@@ -71,16 +71,41 @@ or, more concisely:
 ```
 The example above will match the `(foo)` function call, and for each branch, it will try and bind the result of `(foo)` to a variable
 (the same variable name is allowed in different branches, i just wanted to show you that it is possible to use different ones!) and try to
-verify the condition. If the condition holds, then the function call (or any expression really!) gets its local scope as if it was just
+verify the condition. If the condition holds, then the function call (or any expression really!) gets its local scope as if it were just
 any other variable, and it gets resolved first if any other symbols had the same identifier. Then you can freely use that symbol in the
 corresponding branch. This saves you one `let` statement, and thus there's a global variable less to consider in the grand scheme of things.
 In Rewind, you should avoid all the useless global variables where a more elegant and composable solution is available.
-### Attention:
-As of now, pattern matching is almost pointless, since it only operates on integers and with a very strict set of available comparisons.  
-Over time, more and more features will be added, like the ability to destructure a list (meaning: understanding its structure and
-extracting values from within) and more. At that point, pattern matching will be useful enough, but for now, you should use 'cond' for
-pretty much anything that is not an integer, and even for integers if you value consistency. Please do report back bugs if you use 'match'
-and find some unexpected result!
+
+Match does not only accept integers, but also any other datatype, with sensible restrictions. For instance, you would not want to compare two  
+strings to see which one is "less" than the other without some ambiguity on your criterion, so using the `<` operator in 'match' for lists is  
+forbidden, but you can compare them for equality just fine. Below is an example that shows off all the `match` operators for single values:  
+```
+(match "hello!"
+       [(= s "good afternoon.")
+        (print "Unexecuted")]
+       [(= "good evening.")
+        (print "nope")]
+       [(in s ["good morning." "salutations."])
+        (print "not right")]
+       [(in ["Greetings."])
+        (print "seriously?")]
+       [_ (print "yes!! " _)])
+```  
+As you can see, the catch-all `_` block also binds the string to a variable (`_`) to be used in its block for referencing to the
+string. In this case, `"yes!! hello!"` will be printed on screen.  
+With this block, you can operate on lists too. Adding to the examples that have already been described (they all work on lists too as 
+you would expect), you can also _destructure_ lists:
+
+```
+(match [1 2 [3 4]]
+       [(a b (c d)) (print a b c d "\n"])
+```  
+What I've done here is take a list, and _bind_ every element of the list to an appropriate pattern, so that the single elements of the list
+could be accessed individually by referring to the variables, instead of the literals. This is useful if the list you're matching is *not*
+a literal, but rather some result from a function call, of which you don't know the values within. This is way more simple, elegant, and
+readable than a `cond` monster with boolean operators all over the place, `and`s, `or`s and so on, for such a simple task. It also savs you
+from having to rely on list extraction functions, which are unnecessary overhead in this case.
+
 # Communicating with the outside world
 Clearly, no shell is useful if it can't first execute stuff, fetch stuff, and make stuff communicate. We'll take a look at each of these things in this order.
 
@@ -133,7 +158,7 @@ in Rewind, each variable declaration returns the value of its assignment. This i
 Suppose you got a statement or block of statements you do often. Yes, you _could_ keep copypasting it around, but that's a hassle if you need to change it (if, for instance, you find an error or inaccuracy in the code) everywhere. Also, the code quickly becomes unnecessarily long and less composable, reusable, and generally bad.  
 **Functions** solve this problem by grouping together related statements that do a certain task. Functions in rewind are still defined with the `let` keyword, like so:  
 `(let id (args...) statements...)`  
-`args...` is any number of _positional arguments_ to your functions. A function may require 0 arguments; it is permitted, but discouraged. Each argument is like a variable, and the interpreter will solve conflicts between arguments and actual function by first trying to evaluated the name as a function argument, and if nothing is found, then as a variable. An example of a function definition is as follows:  
+`args...` is any number of _positional arguments_ to your functions. A function may require 0 arguments; it is permitted, but discouraged. Each argument is like a variable, and the interpreter will solve conflicts between arguments and actual variables by first trying to evaluated the name as a function argument, and if nothing is found, then as a variable. An example of a function definition is as follows:  
 `(let sqr (x) (* x x))`  
 This nice function performs the simple act of squaring a number, so `(sqr 5)` yields 25, `(sqr 6)` gives us back 36, and so on...  
 Functions are composable, meaning that the code  
