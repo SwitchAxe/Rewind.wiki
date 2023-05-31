@@ -1,3 +1,9 @@
+# WARNING, PLEASE NOTE:
+## As of 31th May 2023 Rewind is going through a MAJOR rewrital process that includes (and focalizes on) its SYNTAX
+## THAT MEANS you are under NO circumstance guaranteed that this document reflects the current Rewind syntax, until this warning goes away.
+## PLEASE contact me if you're in doubt, or read the source code in the meantime.
+
+
 # Rewind jump start!
 Rewind is a powerful shell/programming language mix. With Rewind you have the full power of a shell _and_ a LISP!  
 The next sections document some basic features of the language which have more or less consolidated, so you can count on them not changing much, if at all.
