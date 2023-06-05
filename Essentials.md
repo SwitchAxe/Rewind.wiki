@@ -51,14 +51,28 @@ Comparisons are effectively useless if one does not know at least *one* way to u
 # Conditional lambdas
 Generic lambda functions will be introduced later, but for now i'd like to focus on some other lambda-like language construct which is to be
 preferred for a two-way (only two branches based on a single condition) conditional. The syntax is as follows:  
-`(args...) cond(args...) ?=> if_true(args...), if_false(args...)`  
-(note that the condition is to be put in round brackets for this to work.)
+`(args...) cond(args...) ?=> if_true(args...), if_false(args...);`  
+(note that the condition is to be put in round brackets for this to work, also the semicolon is part of the expression, as it terminates the lambda body.)
 `args...` can be any number of formal parameters.  
 `cond(args...)` can be any primitive or complex Rewind conditional expression, either as a function of `args...` or constant, or dependant on
 some other variable outside of the lambda.  
 `if_true(args...)` and `if_false(args...)` are both any valid Rewind expression, either as a function of `args...` or not (you are allowed to
 reference variables outside of the lambda function, since it automatically captures its enclosing scope).
 
+some examples of conditional lambdas include (assuming a function f has been defined, with arguments g and x, and it will just call g with x as an argument):  
+```
+# prints 7
+f (x) (= x 0) ?=> + x 1, + x 2; 5
+# also prints 7
+f (x) (!= x 0) ?=> + x 2, + x 1; 5
+
+# assuming that the variable a exists, this will print the result of 5 + (the value of a)
+f (x) (!= x 0) ?=> + x $a; 5
+
+# conditional lambdas with multiple arguments are supported, but 
+# since our function only takes an argument, this will throw an error about the expected arity of f.
+f (x y) (!= x y) ?=> + x y, - x y; 5 6
+```
 ## The 'cond' special form
 Conditional lambdas are truly elegant, but quite limited. Only one condition can be present, with a single instruction per-branch, and only a single `else` branch. The 'cond' statement solves all those issues. A 'cond' statement is composed of a series of list-like structures (in fact, these really are just lists in the codebase) of which the very first element is a condition or anything that can be converted to a boolean (however, if you put statements there, you're a horrible person and you should seek help), and the rest are statements (or anything really) that are evaluated in the order they are given. The rules for the conditions are as follows: any bareword gets converted to `true`; any string literal gets converted to `true` if it's non-empty, and `false` otherwise; any number gets converted to `true` if it's non-zero, and `false` otherwise; any non-empty list converts to `true`, and false otherwise. A `cond` has the following structure visually:
 ```
