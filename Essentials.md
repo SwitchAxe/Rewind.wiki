@@ -9,22 +9,22 @@ Rewind is a powerful shell/programming language mix. With Rewind you have the fu
 The next sections document some basic features of the language which have more or less consolidated, so you can count on them not changing much, if at all.
 
 # First steps into the language
-Rewind is a LISP, and so you get lots of parentheses which allow for a straight-forward, expressive and elegant syntax, albeit a bit verbose.  
+Rewind is essentially a LISP with less parens and a little more syntax eyecandy.
 Your first steps in learning a new language will probably be printing, but in Rewind that's not very interesting, it's just a `print` function
 call after all. Instead, I want to show you how to do more rather basic stuff, but that will get you really started on the language's idioms.  
 First off, every line that starts with a `#` is a comment. It will not be executed by the interpreter, You can not escape a comment without
-possibly running into a lexer error.  
+possibly running into a lexer error.
 
 ```
 # all three statements print 3 on screen
-(+ 1 2)
-(+ 1 1 1)
-(* 3 1)
++ 1 2
++ 1 1 1
+* 3 1
 ```
 
 ```
 # also prints 3
-(+ 1 2 (- 3 (/ 6 2)))
++ 1 2 (- 3 (/ 6 2))
 ```
 Compare the above statement with the second mathematical solution to the expression, for clarity:  
 $1 + 2 + (3 - (6 / 2)) = 1 + 2 + (3 - 3) = 1 + 2 + 0 = 1 + 2 = 3.$  
@@ -33,13 +33,13 @@ Rewind can also do comparisons:
 
 ```
 # true
-(= 1 1)
+= 1 1
 # false
-(= 1 2)
+= 1 2
 # false
-(and (= 1 1) (= 1 2))
+and (= 1 1) (= 1 2)
 # true
-(or (= 1 1) (= 1 2))
+or (= 1 1) (= 1 2)
 ```
 
 There is also a `not` operator, a `!=` (not equal) operator, and many more (refer to procedures.hpp for the whole list of builtin Rewind
@@ -47,14 +47,20 @@ operators).
 
 # Conditionals
 Comparisons are effectively useless if one does not know at least *one* way to use them, so here's a few (more are planned and will be added in the future):
-## The 'if' special form
-The 'if' special form is one of the few special expressions in Rewind. Those are called special forms because their execution is not dictated by the normal rules of the language, and instead their arguments are only evaluated when the special form is. In this case, 'if' first evaluates the condition, and then branches on to one of its other two (and only two!) arguments for branching. You are *not* expected to supply more than 3 arguments to an 'if' statement; only one action can be performed per-branch and there's no plan to add a `(begin ...)` block to hack around this. If you really need such a thing, the `cond` block will be introduced later. An if has this structure:  
-`(if <condition> <if-true> <if-false>)`.  
-For instance, the following snippet:
-`(if (= 1 2) (+ 1 2 3) (* 3 5))`  
-Will execute the multiplication of 3 and 5, resulting in 6, since `(= 1 2)` yields `false`.
+
+# Conditional lambdas
+Generic lambda functions will be introduced later, but for now i'd like to focus on some other lambda-like language construct which is to be
+preferred for a two-way (only two branches based on a single condition) conditional. The syntax is as follows:  
+`(args...) cond(args...) ?=> if_true(args...), if_false(args...)`  
+(note that the condition is to be put in round brackets for this to work.)
+`args...` can be any number of formal parameters.  
+`cond(args...)` can be any primitive or complex Rewind conditional expression, either as a function of `args...` or constant, or dependant on
+some other variable outside of the lambda.  
+`if_true(args...)` and `if_false(args...)` are both any valid Rewind expression, either as a function of `args...` or not (you are allowed to
+reference variables outside of the lambda function, since it automatically captures its enclosing scope).
+
 ## The 'cond' special form
-As we introduced earlier, an 'if' is quite limited in its capabilities. Only one condition can be present, with a single instruction per-branch, and only a single `else` branch. The 'cond' statement solves all those issues. A 'cond' statement is composed of a series of list-like structures (in fact, these really are just lists in the codebase) of which the very first element is a condition or anything that can be converted to a boolean (however, if you put statements there, you're a horrible person and you should seek help), and the rest are statements (or anything really) that are evaluated in the order they are given. The rules for the conditions are as follows: any bareword gets converted to `true`; any string literal gets converted to `true` if it's non-empty, and `false` otherwise; any number gets converted to `true` if it's non-zero, and `false` otherwise; any non-empty list converts to `true`, and false otherwise. A `cond` has the following structure visually:
+Conditional lambdas are truly elegant, but quite limited. Only one condition can be present, with a single instruction per-branch, and only a single `else` branch. The 'cond' statement solves all those issues. A 'cond' statement is composed of a series of list-like structures (in fact, these really are just lists in the codebase) of which the very first element is a condition or anything that can be converted to a boolean (however, if you put statements there, you're a horrible person and you should seek help), and the rest are statements (or anything really) that are evaluated in the order they are given. The rules for the conditions are as follows: any bareword gets converted to `true`; any string literal gets converted to `true` if it's non-empty, and `false` otherwise; any number gets converted to `true` if it's non-zero, and `false` otherwise; any non-empty list converts to `true`, and false otherwise. A `cond` has the following structure visually:
 ```
 (cond [<condition> <if-true>...]
       [<condition> <if-true>...]
