@@ -67,6 +67,13 @@ f (x) (!= x 0) ?=> + x $a; 5
 # since our function only takes an argument, this will throw an error about the expected arity of f.
 f (x y) (!= x y) ?=> + x y, - x y; 5 6
 ```
+## A side note: conflict resolution
+You may have found yourself in the situation in which you have the need to return a variable, or otherwise an identifer of some sort, from a conditional lambda (or, really, any lambda, or any block of code at all). Given the Rewind parser, every identifier defaults to a function call, so
+you'll probably find yourself with an identifier in a list, which you in turn have to unwrap yourself, and that's ugly. Rewind supports special syntax for this scenario:
+
+`(x) (= x "yo") ?=> s+ x "yo", @x; "not a yoyo"`
+the `@` (reference operator) is there as a placeholder. it tells the Rewind parser that the particular token being considered is not to be treated as a function call, and can be thus returned safely without affecting the program logic. It is then immediately removed, and the argument is evaluated to yield (in this case) `"not a yoyo"` to be used outside of the function. If there's no fitting resolution (i.e. the symbol is not bound to anything), unexpected things can occur, caused by the fact that you have a dangling identifier (not a string) around. No error will be reported if the reference operator is used with an invalid identifier, so take extra care in where you decide to use it!
+
 
 # Communicating with the outside world
 Clearly, no shell is useful if it can't first execute stuff, fetch stuff, and make stuff communicate. We'll take a look at each of these things in this order.
@@ -145,7 +152,7 @@ You can use them like this:
 i.e. you can use them to assign parameters (color, size, callback...) to a function you can call (in this case, callback is a function that just calls `do_fancy_stuff color`). Lambda functions are useful in several other ways, so it's a good idea to experiment with them, to get a hang of how they're used.
 ## The function composition operator, a.k.a. the greatest thing ever (period.)
 Ever wondered if there was a more elegant way to compose functions together that does not require nesting parentheses? yes, there is!
-Rewind supports the 'function composition'(`<<`) operator, which is an *infix* operator in between function identifiers and/or lambda function 
+Rewind supports the 'function composition' (`<<`) operator, which is an *infix* operator in between function identifiers and/or lambda function 
 definitions, that basically pipes them to give you the final result. For example:
 ```
 let f (x) + x 1;
